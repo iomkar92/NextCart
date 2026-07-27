@@ -9,3 +9,6 @@ next-env.d.ts
 
 # Local secrets — Supabase account login + service-role key
 creds.txt
+
+# TypeScript incremental build info
+*.tsbuildinfo
