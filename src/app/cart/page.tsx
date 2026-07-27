@@ -20,7 +20,7 @@ export default function CartPage() {
       <div className="container-page py-24 flex flex-col items-center text-center gap-4">
         <p className="font-display text-3xl">Your cart is empty</p>
         <p className="text-ink-soft text-sm max-w-sm">
-          Looks like you haven't added anything yet. Explore the shop to find something worth
+          Looks like you haven&apost added anything yet. Explore the shop to find something worth
           keeping.
         </p>
         <Link href="/shop" className="mt-2">
