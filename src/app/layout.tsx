@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
+import HideOnAdmin from "@/components/layout/HideOnAdmin";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
 import { CatalogProvider } from "@/context/CatalogContext";
@@ -49,10 +50,14 @@ export default async function RootLayout({
         <CatalogProvider products={products} categories={categories}>
           <CartProvider>
             <WishlistProvider>
-              <Header />
+              <HideOnAdmin>
+                <Header />
+              </HideOnAdmin>
               <main>{children}</main>
-              <Footer />
-              <CartDrawer />
+              <HideOnAdmin>
+                <Footer />
+                <CartDrawer />
+              </HideOnAdmin>
             </WishlistProvider>
           </CartProvider>
         </CatalogProvider>
