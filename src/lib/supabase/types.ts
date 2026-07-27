@@ -23,6 +23,9 @@ export type Category = {
   slug: string;
   description: string | null;
   created_at: string;
+  // Storefront presentation fields (added in migration 0003).
+  tagline: string | null;
+  image_url: string | null;
 };
 
 export type Product = {
@@ -38,6 +41,16 @@ export type Product = {
   status: ProductStatus;
   created_at: string;
   updated_at: string;
+  // Storefront presentation fields (added in migration 0003).
+  short_description: string | null;
+  currency: string;
+  rating: number;
+  review_count: number;
+  is_featured: boolean;
+  is_new: boolean;
+  tags: string[];
+  variants: unknown; // jsonb: { id, label, inStock }[]
+  reviews: unknown; // jsonb: { id, author, rating, date, comment }[]
   categories?: Category | null;
   inventory?: Inventory | null;
 };

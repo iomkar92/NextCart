@@ -43,5 +43,10 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  // Run on every route except Next.js internals and static asset files, so the
+  // Supabase auth session is refreshed for both the storefront and /admin. The
+  // admin-only redirect above stays guarded to paths starting with /admin.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+  ],
 };

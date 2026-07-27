@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useWishlist } from "@/context/WishlistContext";
-import { products } from "@/lib/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import ProductGrid from "@/components/product/ProductGrid";
 import Button from "@/components/ui/Button";
 
 export default function WishlistPage() {
   const { ids } = useWishlist();
+  const { products } = useCatalog();
   const items = products.filter((p) => ids.includes(p.id));
 
   return (

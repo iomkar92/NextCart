@@ -9,7 +9,7 @@ import {
   ReactNode,
 } from "react";
 import { CartLine, Product } from "@/lib/types";
-import { products } from "@/lib/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 
 type CartContextValue = {
   lines: CartLine[];
@@ -29,6 +29,7 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
 const STORAGE_KEY = "nextcart:cart";
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { getProductById } = useCatalog();
   const [lines, setLines] = useState<CartLine[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -94,10 +95,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const subtotal = useMemo(() => {
     return lines.reduce((sum, l) => {
-      const product = products.find((p) => p.id === l.productId);
+      const product = getProductById(l.productId);
       return product ? sum + product.price * l.quantity : sum;
     }, 0);
-  }, [lines]);
+  }, [lines, getProductById]);
 
   const value: CartContextValue = {
     lines,

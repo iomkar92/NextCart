@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { categories } from "@/lib/data/categories";
+import { getCategories } from "@/lib/data/queries";
 
-export default function Footer() {
+export default async function Footer() {
+  const categories = await getCategories();
+
   return (
     <footer className="bg-ink text-bg mt-24">
       <div className="container-page py-16 grid grid-cols-2 md:grid-cols-5 gap-10">

@@ -4,16 +4,17 @@ import Link from "next/link";
 import { useState } from "react";
 import { Search, ShoppingBag, Heart, User, Menu, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { categories } from "@/lib/data/categories";
-
-const NAV_LINKS = [
-  { label: "Shop", href: "/shop" },
-  ...categories.slice(0, 4).map((c) => ({ label: c.name, href: `/shop?category=${c.slug}` })),
-];
+import { useCatalog } from "@/context/CatalogContext";
 
 export default function Header() {
   const { itemCount, openCart } = useCart();
+  const { categories } = useCatalog();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const NAV_LINKS = [
+    { label: "Shop", href: "/shop" },
+    ...categories.slice(0, 4).map((c) => ({ label: c.name, href: `/shop?category=${c.slug}` })),
+  ];
 
   return (
     <header className="sticky top-0 z-30 bg-bg/95 backdrop-blur border-b border-line">

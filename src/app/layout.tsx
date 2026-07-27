@@ -6,6 +6,8 @@ import Footer from "@/components/layout/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
 import { CartProvider } from "@/context/CartContext";
 import { WishlistProvider } from "@/context/WishlistContext";
+import { CatalogProvider } from "@/context/CatalogContext";
+import { getProducts, getCategories } from "@/lib/data/queries";
 
 const display = Space_Grotesk({
   subsets: ["latin"],
@@ -31,22 +33,29 @@ export const metadata: Metadata = {
     "NextCart is a modern e-commerce storefront for audio, carry, desk, wearables, home and outdoor goods.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [products, categories] = await Promise.all([
+    getProducts(),
+    getCategories(),
+  ]);
+
   return (
     <html lang="en">
       <body className={`${display.variable} ${body.variable} ${mono.variable} font-body antialiased`}>
-        <CartProvider>
-          <WishlistProvider>
-            <Header />
-            <main>{children}</main>
-            <Footer />
-            <CartDrawer />
-          </WishlistProvider>
-        </CartProvider>
+        <CatalogProvider products={products} categories={categories}>
+          <CartProvider>
+            <WishlistProvider>
+              <Header />
+              <main>{children}</main>
+              <Footer />
+              <CartDrawer />
+            </WishlistProvider>
+          </CartProvider>
+        </CatalogProvider>
       </body>
     </html>
   );

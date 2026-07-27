@@ -4,13 +4,14 @@ import Link from "next/link";
 import Image from "next/image";
 import { Minus, Plus, X, ArrowLeft } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { products } from "@/lib/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import PriceTag from "@/components/product/PriceTag";
 import Button from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
 
 export default function CartPage() {
   const { lines, updateQuantity, removeLine, subtotal } = useCart();
+  const { getProductById } = useCatalog();
 
   const shipping = subtotal === 0 ? 0 : subtotal >= 75 ? 0 : 8;
   const total = subtotal + shipping;
@@ -41,7 +42,7 @@ export default function CartPage() {
       <div className="grid md:grid-cols-[1fr_340px] gap-12">
         <ul className="flex flex-col divide-y divide-line">
           {lines.map((line) => {
-            const product = products.find((p) => p.id === line.productId);
+            const product = getProductById(line.productId);
             if (!product) return null;
             const variant = product.variants.find((v) => v.id === line.variantId);
 

@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { products, getProductBySlug, getRelatedProducts } from "@/lib/data/products";
-import { getCategoryBySlug } from "@/lib/data/categories";
+import {
+  getProductBySlug,
+  getRelatedProducts,
+  getCategories,
+} from "@/lib/data/queries";
 import ProductGallery from "@/components/product/ProductGallery";
 import PurchasePanel from "@/components/product/PurchasePanel";
 import ProductTabs from "@/components/product/ProductTabs";
@@ -11,12 +14,8 @@ import PriceTag from "@/components/product/PriceTag";
 import ProductGrid from "@/components/product/ProductGrid";
 import Badge from "@/components/ui/Badge";
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
-
-export function generateMetadata({ params }: { params: { slug: string } }) {
-  const product = getProductBySlug(params.slug);
+export async function generateMetadata({ params }: { params: { slug: string } }) {
+  const product = await getProductBySlug(params.slug);
   if (!product) return {};
   return {
     title: `${product.name} — NextCart`,
@@ -24,12 +23,15 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
   };
 }
 
-export default function ProductPage({ params }: { params: { slug: string } }) {
-  const product = getProductBySlug(params.slug);
+export default async function ProductPage({ params }: { params: { slug: string } }) {
+  const product = await getProductBySlug(params.slug);
   if (!product) notFound();
 
-  const category = getCategoryBySlug(product.categorySlug);
-  const related = getRelatedProducts(product);
+  const [categories, related] = await Promise.all([
+    getCategories(),
+    getRelatedProducts(product),
+  ]);
+  const category = categories.find((c) => c.slug === product.categorySlug);
 
   return (
     <div className="container-page py-8 md:py-14">

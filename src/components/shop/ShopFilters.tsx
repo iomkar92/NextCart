@@ -1,6 +1,6 @@
 "use client";
 
-import { categories } from "@/lib/data/categories";
+import { useCatalog } from "@/context/CatalogContext";
 import clsx from "clsx";
 
 export type SortOption = "featured" | "price-asc" | "price-desc" | "newest";
@@ -33,6 +33,8 @@ export default function ShopFilters({
   onMaxPriceChange,
   resultCount,
 }: ShopFiltersProps) {
+  const { categories } = useCatalog();
+
   return (
     <div className="flex flex-col gap-10">
       <div className="flex items-center justify-between md:hidden">

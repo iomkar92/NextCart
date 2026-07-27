@@ -3,33 +3,62 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useCart } from "@/context/CartContext";
-import { products } from "@/lib/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
 import { Check, Lock } from "lucide-react";
+import { placeOrder } from "./actions";
 
 export default function CheckoutPage() {
   const { lines, subtotal, clearCart } = useCart();
-  const router = useRouter();
+  const { getProductById } = useCatalog();
   const [placing, setPlacing] = useState(false);
   const [placed, setPlaced] = useState(false);
   const [orderNumber, setOrderNumber] = useState("");
+  const [error, setError] = useState("");
+  const [needsAuth, setNeedsAuth] = useState(false);
 
   const shipping = subtotal === 0 ? 0 : subtotal >= 75 ? 0 : 8;
   const total = subtotal + shipping;
 
-  function handlePlaceOrder(e: React.FormEvent) {
+  async function handlePlaceOrder(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const fd = new FormData(e.currentTarget);
     setPlacing(true);
-    setTimeout(() => {
-      setOrderNumber(`NC-${Math.floor(100000 + Math.random() * 899999)}`);
-      setPlaced(true);
-      clearCart();
+    setError("");
+    setNeedsAuth(false);
+
+    const result = await placeOrder(
+      lines.map((l) => ({
+        productId: l.productId,
+        variantId: l.variantId,
+        quantity: l.quantity,
+      })),
+      {
+        email: String(fd.get("email") || ""),
+        fullName: String(fd.get("fullName") || ""),
+        phone: String(fd.get("phone") || ""),
+        line1: String(fd.get("line1") || ""),
+        city: String(fd.get("city") || ""),
+        state: String(fd.get("state") || ""),
+        postalCode: String(fd.get("postalCode") || ""),
+        country: String(fd.get("country") || ""),
+      }
+    );
+
+    if (!result.ok) {
+      setError(result.error);
+      setNeedsAuth(Boolean(result.needsAuth));
       setPlacing(false);
-    }, 900);
+      return;
+    }
+
+    setOrderNumber(`NC-${result.orderId.slice(0, 8).toUpperCase()}`);
+    setPlaced(true);
+    clearCart();
+    setPlacing(false);
   }
 
   if (placed) {
@@ -71,7 +100,7 @@ export default function CheckoutPage() {
             <h2 className="font-mono text-xs uppercase tracking-widest2 text-ink-soft mb-5">
               1. Contact
             </h2>
-            <Input label="Email" type="email" required placeholder="you@example.com" />
+            <Input label="Email" name="email" type="email" required placeholder="you@example.com" />
           </section>
 
           <section>
@@ -79,15 +108,15 @@ export default function CheckoutPage() {
               2. Shipping address
             </h2>
             <div className="grid sm:grid-cols-2 gap-4">
-              <Input label="Full name" required placeholder="Jordan Lee" />
-              <Input label="Phone" required placeholder="+1 555 010 1234" />
+              <Input label="Full name" name="fullName" required placeholder="Jordan Lee" />
+              <Input label="Phone" name="phone" required placeholder="+1 555 010 1234" />
               <div className="sm:col-span-2">
-                <Input label="Address" required placeholder="123 Market Street" />
+                <Input label="Address" name="line1" required placeholder="123 Market Street" />
               </div>
-              <Input label="City" required placeholder="San Francisco" />
-              <Input label="State / Province" required placeholder="CA" />
-              <Input label="Postal code" required placeholder="94103" />
-              <Input label="Country" required placeholder="United States" />
+              <Input label="City" name="city" required placeholder="San Francisco" />
+              <Input label="State / Province" name="state" required placeholder="CA" />
+              <Input label="Postal code" name="postalCode" required placeholder="94103" />
+              <Input label="Country" name="country" required placeholder="United States" />
             </div>
           </section>
 
@@ -112,7 +141,7 @@ export default function CheckoutPage() {
           <h2 className="font-display text-xl mb-6">Order summary</h2>
           <ul className="flex flex-col gap-4 mb-6">
             {lines.map((line) => {
-              const product = products.find((p) => p.id === line.productId);
+              const product = getProductById(line.productId);
               if (!product) return null;
               return (
                 <li key={`${line.productId}-${line.variantId}`} className="flex gap-3">
@@ -144,6 +173,19 @@ export default function CheckoutPage() {
               <span className="font-mono">{formatPrice(total)}</span>
             </div>
           </div>
+          {error && (
+            <p className="mt-4 border border-signal px-4 py-3 text-sm text-signal-dark">
+              {error}
+              {needsAuth && (
+                <>
+                  {" "}
+                  <Link href="/login?next=/checkout" className="underline">
+                    Sign in
+                  </Link>
+                </>
+              )}
+            </p>
+          )}
           <Button type="submit" className="w-full mt-6" disabled={placing}>
             {placing ? "Placing order…" : `Place order · ${formatPrice(total)}`}
           </Button>

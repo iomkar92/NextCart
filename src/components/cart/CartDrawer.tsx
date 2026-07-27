@@ -1,7 +1,7 @@
 "use client";
 
 import { useCart } from "@/context/CartContext";
-import { products } from "@/lib/data/products";
+import { useCatalog } from "@/context/CatalogContext";
 import Image from "next/image";
 import Link from "next/link";
 import { X, Minus, Plus } from "lucide-react";
@@ -11,6 +11,7 @@ import { formatPrice } from "@/lib/utils";
 
 export default function CartDrawer() {
   const { lines, isOpen, closeCart, updateQuantity, removeLine, subtotal } = useCart();
+  const { getProductById } = useCatalog();
 
   return (
     <>
@@ -53,7 +54,7 @@ export default function CartDrawer() {
           ) : (
             <ul className="flex flex-col gap-6">
               {lines.map((line) => {
-                const product = products.find((p) => p.id === line.productId);
+                const product = getProductById(line.productId);
                 if (!product) return null;
                 const variant = product.variants.find((v) => v.id === line.variantId);
                 return (

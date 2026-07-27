@@ -3,8 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X } from "lucide-react";
-import { products } from "@/lib/data/products";
-import { getCategoryBySlug } from "@/lib/data/categories";
+import { useCatalog } from "@/context/CatalogContext";
 import ProductGrid from "@/components/product/ProductGrid";
 import ShopFilters, { SortOption, SORT_LABELS } from "@/components/shop/ShopFilters";
 
@@ -13,6 +12,7 @@ const PRICE_CEILING = 300;
 export default function ShopPageClient() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get("category");
+  const { products, getCategoryBySlug } = useCatalog();
 
   const [category, setCategory] = useState<string | null>(initialCategory);
   const [sort, setSort] = useState<SortOption>("featured");
@@ -37,7 +37,7 @@ export default function ShopPageClient() {
         list = [...list].sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
     }
     return list;
-  }, [category, sort, maxPrice]);
+  }, [products, category, sort, maxPrice]);
 
   const activeCategoryData = category ? getCategoryBySlug(category) : null;
 

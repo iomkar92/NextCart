@@ -3,15 +3,15 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search as SearchIcon, X } from "lucide-react";
-import { searchProducts } from "@/lib/data/products";
-import { categories } from "@/lib/data/categories";
+import { useCatalog } from "@/context/CatalogContext";
 import ProductGrid from "@/components/product/ProductGrid";
 
 export default function SearchPageClient() {
   const searchParams = useSearchParams();
+  const { categories, searchProducts } = useCatalog();
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
 
-  const results = useMemo(() => searchProducts(query), [query]);
+  const results = useMemo(() => searchProducts(query), [query, searchProducts]);
 
   return (
     <div className="container-page py-10 md:py-14">

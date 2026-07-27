@@ -2,11 +2,13 @@ import Hero from "@/components/home/Hero";
 import FeaturedCategories from "@/components/home/FeaturedCategories";
 import ProductRail from "@/components/home/ProductRail";
 import Newsletter from "@/components/home/Newsletter";
-import { getFeaturedProducts, getNewProducts } from "@/lib/data/products";
+import { getFeaturedProducts, getNewProducts } from "@/lib/data/queries";
 
-export default function HomePage() {
-  const featured = getFeaturedProducts();
-  const newArrivals = getNewProducts();
+export default async function HomePage() {
+  const [featured, newArrivals] = await Promise.all([
+    getFeaturedProducts(),
+    getNewProducts(),
+  ]);
 
   return (
     <>
