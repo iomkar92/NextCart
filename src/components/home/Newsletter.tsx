@@ -24,7 +24,7 @@ export default function Newsletter() {
           discount on things worth keeping.
         </p>
         {submitted ? (
-          <p className="mt-8 font-mono text-sm text-accent2">You're on the list.</p>
+          <p className="mt-8 font-mono text-sm text-accent2">you&apos;re on the list.</p>
         ) : (
           <form onSubmit={handleSubmit} className="mt-8 flex w-full max-w-sm gap-2">
             <input

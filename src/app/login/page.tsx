@@ -41,7 +41,7 @@ export default function LoginPage() {
         </p>
 
         <p className="text-xs text-ink-faint mt-10">
-          This is a front-end preview. Accounts aren't stored yet — the CMS and auth backend are coming next.
+          This is a front-end preview. Accounts aren&apos;t stored yet — the CMS and auth backend are coming next.
         </p>
       </div>
     </div>

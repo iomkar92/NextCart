@@ -45,7 +45,7 @@ export default function CartDrawer() {
           {lines.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center gap-3 py-16">
               <p className="font-display text-xl">Your cart is empty</p>
-              <p className="text-sm text-ink-soft">Add something you'll actually use.</p>
+              <p className="text-sm text-ink-soft">Add something you&apos;ll actually use.</p>
               <Button variant="outline" size="sm" onClick={closeCart} className="mt-2">
                 <Link href="/shop">Browse shop</Link>
               </Button>
