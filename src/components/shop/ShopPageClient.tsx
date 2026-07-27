@@ -7,7 +7,7 @@ import { useCatalog } from "@/context/CatalogContext";
 import ProductGrid from "@/components/product/ProductGrid";
 import ShopFilters, { SortOption, SORT_LABELS } from "@/components/shop/ShopFilters";
 
-const PRICE_CEILING = 300;
+const PRICE_CEILING = 350;
 
 export default function ShopPageClient() {
   const searchParams = useSearchParams();
